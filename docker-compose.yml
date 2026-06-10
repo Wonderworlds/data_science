@@ -6,13 +6,28 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_PASSWORD: ${DB_password}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
       - internal-network
+
+  python:
+    build: .
+    depends_on: db
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+    container_name: python
+    restart: unless-stopped
+    volumes:
+      - ./:/app
+    networks:
+      - internal-network
+
 
 networks:
   internal-network:
